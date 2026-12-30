@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:3000
 
+# === 상품등록 테스트 ===
 ### 상품 등록 → 201
 POST {{baseUrl}}/products
 Content-Type: application/json
@@ -32,3 +33,13 @@ Content-Type: application/json
   "tags": ["컵"],
   "createdAt": "2000-01-01"
 }
+
+# === 상품 상세조회 테스트 ===
+### 상품 상세 조회 → 200
+GET {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+
+### 없는 상품 조회 → 404
+GET {{baseUrl}}/products/6b34aeb4dae1fd0415b48671
+
+### id 형식이 틀림 → 400
+GET {{baseUrl}}/products/abc
