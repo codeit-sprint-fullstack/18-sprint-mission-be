@@ -9,6 +9,14 @@ app.get("/", (req, res) => {
   res.send("판다마켓 서버 동작 중");
 });
 
+// 상품 목록조회
+app.get("/products", async (req, res) => {
+  const list = await Product.find()
+    .select("name price createdAt")
+    .sort({ createdAt: "desc" }); // createdAt 필드를 desc(내림차순) 으로
+  res.json({ list }); // 상품이 하나도 없으면 { list: [] } 로 응답이 내려간다.
+});
+
 // 상품 상세조회
 app.get("/products/:id", async (req, res) => {
   /**

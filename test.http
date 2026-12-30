@@ -85,3 +85,7 @@ DELETE {{baseUrl}}/products/6b34b86faf3f26c67fb66eeb
 
 ### 삭제할 id 형식이 틀림 → 400
 DELETE {{baseUrl}}/products/abc
+
+
+### 상품 목록 조회 → 200, 최신순
+GET {{baseUrl}}/products
