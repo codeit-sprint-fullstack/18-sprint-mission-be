@@ -1,0 +1,112 @@
+@baseUrl = http://localhost:3000
+
+# === 상품등록 테스트 ===
+### 상품 등록 → 201
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "판다 인형",
+  "description": "푹신한 판다 인형이에요",
+  "price": 10000,
+  "tags": ["인형", "판다"]
+}
+
+### 이름 없이 등록 → 400
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "description": "이름이 없어요",
+  "price": 10000
+}
+
+
+### createdAt을 보내도 무시하는지 → 201, 오늘 날짜
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "판다 머그컵",
+  "description": "판다가 그려진 머그컵이에요",
+  "price": 8000,
+  "tags": ["컵"],
+  "createdAt": "2000-01-01"
+}
+
+# === 상품 상세조회 테스트 ===
+### 상품 상세 조회 → 200
+GET {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+
+### 없는 상품 조회 → 404
+GET {{baseUrl}}/products/6b34aeb4dae1fd0415b48671
+
+### id 형식이 틀림 → 400
+GET {{baseUrl}}/products/abc
+
+# === 상품수정 테스트 ===
+
+### 가격만 수정 → 200, 이름은 그대로
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+### 가격을 음수로 수정 → 400
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+Content-Type: application/json
+
+{
+  "price": -1
+}
+
+### 가격에 글자를 넣어 수정 → 400
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+Content-Type: application/json
+
+{
+  "price": "abc"
+}
+
+### 없는 상품 수정 → 404
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48671
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+#  === 상품삭제 테스트 ===
+
+### 상품 삭제 → 204, 한 번 더 누르면 404
+DELETE {{baseUrl}}/products/6b34b86faf3f26c67fb66eeb
+
+### 삭제할 id 형식이 틀림 → 400
+DELETE {{baseUrl}}/products/abc
+
+# === 상품목록 조회
+### 전체 상품 목록 조회 → 200, 최신순
+GET {{baseUrl}}/products
+
+### 목록 1페이지 (1개씩) → 판다 머그컵
+GET {{baseUrl}}/products?offset=0&limit=1
+
+### 목록 2페이지 (1개씩) → 판다 인형
+GET {{baseUrl}}/products?offset=1&limit=1
+
+### 잘못된 값 → 200, 기본값으로 처리
+GET {{baseUrl}}/products?offset=-5&limit=abc
+
+# === 검색어 기능
+
+
+### 이름으로 검색 (인형) → 판다 인형 1개
+GET {{baseUrl}}/products?keyword=%EC%9D%B8%ED%98%95
+
+### 설명으로 검색 (그려진) → 판다 머그컵 1개
+GET {{baseUrl}}/products?keyword=%EA%B7%B8%EB%A0%A4%EC%A7%84
+
+### 특수문자 검색 → 200, 0개
+GET {{baseUrl}}/products?keyword=(
