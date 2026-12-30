@@ -19,7 +19,6 @@ const app = express();
  * [오류2]
  * GET http://localhost:3000/products net::ERR_FAILED 200
  * => 서버가 200으로 응답했다. 오류1에 의해 "브라우저가" 이 요청을 실패(ERR_FAILED)로 처리했다.
- * cors()는 모든 응답에 이 표시를 붙여 준다.
  *
  * [해결방법]
  * app.use(cors())를 추가한다.
