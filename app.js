@@ -12,16 +12,30 @@ app.get("/", (req, res) => {
 // 상품 목록조회
 app.get("/products", async (req, res) => {
   /**
+   * === 숫자로 변환 ===
    * Number("10개") = NaN
    * parseInt("10개") = 10
    */
   const offset = Math.max(parseInt(req.query.offset) || 0, 0); // 앞의 offset 개수만큼 건너뛰고 데이터를 가져온다 (=offset+1 상품부터 데이터를 가져온다.)
   const limit = Math.max(parseInt(req.query.limit) || 10, 1); // 응답 데이터 개수
 
+  const keyword = req.query.keyword ?? ""; // 보내지 않는경우 빈 문자열
+
+  /**
+   * Product.find({ name: { $regex: '인형' }}) => name 필드에 '인형'이 포함된 상품을 찾는다.
+   * $regex = "해당 필드의 글자가 내가 지정한 모양과 맞는 데이터만 찾는" mongoDB 명령어.
+   *
+   * RegExp.escape("인형") => "인형"
+   * RegExp.escape(".") => "\."
+   * ., ( 같은 기호를 명령으로 읽히지 않도록 \를 추가해준다.
+   */
+  const search = { $regex: RegExp.escape(keyword), $options: "i" };
+  const filter = { $or: [{ name: search }, { description: search }] }; // 이름이나 상세설명에 검색어가 포함된경우
+
   /**
    * Product.find() 반환된 값은 Query
    */
-  const list = await Product.find()
+  const list = await Product.find(filter)
     .select("name price createdAt")
     .sort({
       createdAt: "desc", // createdAt 필드를 desc(내림차순) 으로
@@ -29,7 +43,7 @@ app.get("/products", async (req, res) => {
     })
     .skip(offset) // 건너뛰기
     .limit(limit); // 데이터개수 제한
-  const totalCount = await Product.countDocuments(); // 전체상품개수
+  const totalCount = await Product.countDocuments(filter); // 검색된 상품개수
   res.json({ list, totalCount }); // 상품이 하나도 없으면 { list: [], totalCount: 0 } 로 응답이 내려간다.
 });
 

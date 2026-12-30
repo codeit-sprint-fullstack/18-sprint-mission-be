@@ -98,3 +98,15 @@ GET {{baseUrl}}/products?offset=1&limit=1
 
 ### 잘못된 값 → 200, 기본값으로 처리
 GET {{baseUrl}}/products?offset=-5&limit=abc
+
+# === 검색어 기능
+
+
+### 이름으로 검색 (인형) → 판다 인형 1개
+GET {{baseUrl}}/products?keyword=%EC%9D%B8%ED%98%95
+
+### 설명으로 검색 (그려진) → 판다 머그컵 1개
+GET {{baseUrl}}/products?keyword=%EA%B7%B8%EB%A0%A4%EC%A7%84
+
+### 특수문자 검색 → 200, 0개
+GET {{baseUrl}}/products?keyword=(
