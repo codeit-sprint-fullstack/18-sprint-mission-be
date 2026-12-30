@@ -1,0 +1,34 @@
+@baseUrl = http://localhost:3000
+
+### 상품 등록 → 201
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "판다 인형",
+  "description": "푹신한 판다 인형이에요",
+  "price": 10000,
+  "tags": ["인형", "판다"]
+}
+
+### 이름 없이 등록 → 400
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "description": "이름이 없어요",
+  "price": 10000
+}
+
+
+### createdAt을 보내도 무시하는지 → 201, 오늘 날짜
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "판다 머그컵",
+  "description": "판다가 그려진 머그컵이에요",
+  "price": 8000,
+  "tags": ["컵"],
+  "createdAt": "2000-01-01"
+}
