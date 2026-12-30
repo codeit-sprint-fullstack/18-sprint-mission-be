@@ -11,10 +11,26 @@ app.get("/", (req, res) => {
 
 // 상품 목록조회
 app.get("/products", async (req, res) => {
+  /**
+   * Number("10개") = NaN
+   * parseInt("10개") = 10
+   */
+  const offset = Math.max(parseInt(req.query.offset) || 0, 0); // 앞의 offset 개수만큼 건너뛰고 데이터를 가져온다 (=offset+1 상품부터 데이터를 가져온다.)
+  const limit = Math.max(parseInt(req.query.limit) || 10, 1); // 응답 데이터 개수
+
+  /**
+   * Product.find() 반환된 값은 Query
+   */
   const list = await Product.find()
     .select("name price createdAt")
-    .sort({ createdAt: "desc" }); // createdAt 필드를 desc(내림차순) 으로
-  res.json({ list }); // 상품이 하나도 없으면 { list: [] } 로 응답이 내려간다.
+    .sort({
+      createdAt: "desc", // createdAt 필드를 desc(내림차순) 으로
+      _id: "desc", // 등록 시간이 동일한 상품이 있을 때, 나중에 등록된걸 먼저 보여준다. 순서를 정해주지 않으면 같은 상품이 1페이지와 2페이지에 모두 다 나올 수 있다.
+    })
+    .skip(offset) // 건너뛰기
+    .limit(limit); // 데이터개수 제한
+  const totalCount = await Product.countDocuments(); // 전체상품개수
+  res.json({ list, totalCount }); // 상품이 하나도 없으면 { list: [], totalCount: 0 } 로 응답이 내려간다.
 });
 
 // 상품 상세조회
