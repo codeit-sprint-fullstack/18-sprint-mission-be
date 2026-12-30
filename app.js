@@ -32,15 +32,51 @@ app.post("/products", async (req, res) => {
   res.status(201).json(product);
 });
 
+// 상품수정
+app.patch("/products/:id", async (req, res) => {
+  const { name, description, price, tags } = req.body ?? {};
+  const updatedData = { name, description, price, tags };
+  const option = {
+    returnDocument: "after", // 업데이트한 뒤의 상품데이터를 응답한다.
+    runValidators: true, // 데이터를 수정할 때에도 스키마를 검사한다.
+  };
+  const product = await Product.findByIdAndUpdate(
+    req.params.id,
+    updatedData,
+    option,
+  );
+  if (!product) {
+    return res.status(404).json({ message: "상품을 찾을 수 없습니다." });
+  }
+  res.json(product);
+});
+
 // 오류처리 미들웨어
 app.use((err, req, res, next) => {
-  if (err.name === "ValidationError") {
-    return res.status(400).json({ message: err.message });
-  }
+  /**
+   * CastError
+   * : 클라이언트가 보낸 데이터를 스키마에 정의한 타입으로 변환하지 못할 때 발생하는 오류
+   *
+   * ValidationError
+   * : 스키마에 정의한 요구사항에 알맞지 않을때 발생하는 오류
+   *
+   * 예를 들어, 아래처럼 스키마가 정의되어있을 때
+   * const productSchema = new mongoose.Schema({price: { type: Number, required: true, min: 0 }});
+   * type: Number => 타입
+   * required: true, min: 0 => 검사 조건
+   *
+   * "abc" => Number로 바꿀 수 없다 => CastError
+   * -1 => Number는 맞지만, min:0 조건에서 탈락 => ValidationError
+   * "12000" => Number 변환가능, min:0 조건통과 => 오류없음
+   *
+   */
   if (err.name === "CastError") {
     return res
       .status(400)
-      .json({ message: "상품 id 형식이 올바르지 않습니다." });
+      .json({ message: `${err.path} 값의 형식이 올바르지 않습니다.` });
+  }
+  if (err.name === "ValidationError") {
+    return res.status(400).json({ message: err.message });
   }
 
   /**

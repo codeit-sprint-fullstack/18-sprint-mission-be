@@ -43,3 +43,37 @@ GET {{baseUrl}}/products/6b34aeb4dae1fd0415b48671
 
 ### id 형식이 틀림 → 400
 GET {{baseUrl}}/products/abc
+
+# === 상품수정 테스트 ===
+
+### 가격만 수정 → 200, 이름은 그대로
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+### 가격을 음수로 수정 → 400
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+Content-Type: application/json
+
+{
+  "price": -1
+}
+
+### 가격에 글자를 넣어 수정 → 400
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48670
+Content-Type: application/json
+
+{
+  "price": "abc"
+}
+
+### 없는 상품 수정 → 404
+PATCH {{baseUrl}}/products/6b34aeb4dae1fd0415b48671
+Content-Type: application/json
+
+{
+  "price": 12000
+}
