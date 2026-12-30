@@ -51,6 +51,14 @@ app.patch("/products/:id", async (req, res) => {
   res.json(product);
 });
 
+app.delete("/products/:id", async (req, res) => {
+  const product = await Product.findByIdAndDelete(req.params.id);
+  if (!product) {
+    return res.status(404).json({ message: "상품을 찾을 수 없습니다." });
+  }
+  res.status(204).send(); // 보낼 json데이터가 없기 때문에 send 메서드를 사용한다.
+});
+
 // 오류처리 미들웨어
 app.use((err, req, res, next) => {
   /**

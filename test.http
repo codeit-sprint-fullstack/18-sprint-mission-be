@@ -77,3 +77,11 @@ Content-Type: application/json
 {
   "price": 12000
 }
+
+#  === 상품삭제 테스트 ===
+
+### 상품 삭제 → 204, 한 번 더 누르면 404
+DELETE {{baseUrl}}/products/6b34b86faf3f26c67fb66eeb
+
+### 삭제할 id 형식이 틀림 → 400
+DELETE {{baseUrl}}/products/abc
