@@ -1,8 +1,31 @@
 import express from "express";
 import mongoose from "mongoose";
+import cors from "cors";
+
 import Product from "./models/Product.js";
 
 const app = express();
+
+/**
+ * app.use(cors()) 가 없으면, 프론트 (localhost:5173)에서 요청보냈을 때 브라우저 콘솔에서 CORS ERROR를 확인했다.
+ *
+ * [오류1]
+ * Access to fetch at 'http://localhost:3000/products' from origin 'http://localhost:5173' has been blocked by CORS policy:
+ * => `http://localhost:5173` (sprint-mission-fe 프로젝트)에서 'http://localhost:3000/products' 으로 fetch 요청을 보낸 것이, CORS 규칙으로 막혔다.
+ *
+ * No 'Access-Control-Allow-Origin' header is present on the requested resource.
+ * => 요청받은 백엔드의 응답에 'Access-Control-Allow-Origin' 헤더가 없다.
+ *
+ * [오류2]
+ * GET http://localhost:3000/products net::ERR_FAILED 200
+ * => 서버가 200으로 응답했다. 오류1에 의해 "브라우저가" 이 요청을 실패(ERR_FAILED)로 처리했다.
+ * cors()는 모든 응답에 이 표시를 붙여 준다.
+ *
+ * [해결방법]
+ * app.use(cors())를 추가한다.
+ * => cors()가 모든 응답에 'Access-Control-Allow-Origin' 헤더를 붙여 준다.
+ */
+app.use(cors());
 app.use(express.json()); // req.body
 
 app.get("/", (req, res) => {
